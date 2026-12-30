@@ -1,0 +1,10 @@
+requests
+trafilatura==1.12.2
+ddgs==9.16.1
+langchain-nvidia-ai-endpoints
+python-dotenv
+beautifulsoup4
+numpy
+fastembed
+fastapi
+uvicorn
