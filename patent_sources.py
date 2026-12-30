@@ -110,7 +110,8 @@ def clean(text):
 
 def cached(key, fetch):
     """Return a saved result, or fetch it and save it (unless it is empty)."""
-    path = CACHE_DIR / f'{hashlib.sha256(key.encode('utf-8', 'replace')).hexdigest()[:32]}.json'
+    name = hashlib.sha256(key.encode('utf-8', 'replace')).hexdigest()[:32]
+    path = CACHE_DIR / f'{name}.json'
     try:
         if time.time() - path.stat().st_mtime < CACHE_DAYS * 86400:
             return json.loads(path.read_text(encoding='utf-8'))

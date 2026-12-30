@@ -288,7 +288,7 @@ dialog input:focus{border-color:var(--sun)}
   let owner=localStorage.getItem('noidea.owner');
   if(!owner){owner=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('noidea.owner',owner)}catch(e){}}
   async function startCheck(c,specification){
-    c.spec=specification;
+    c.spec=specification;c.retry=false;
     try{
       c.check=(await call('/ideas/check',{specification,owner})).id;
       note(c,'Checking whether your idea is new. If I have to search online this takes several minutes; you can keep this page open or come back later.');
@@ -309,7 +309,8 @@ dialog input:focus{border-color:var(--sun)}
       await new Promise(r=>setTimeout(r,2000));
     }
   }
-  function retryNote(c,text){const g=note(c,text);if(g)offerCheck(c,g,c.spec)}
+  /* 'retry' brings the button back when the chat is opened again. */
+  function retryNote(c,text){c.retry=true;const g=note(c,text);if(g)offerCheck(c,g,c.spec)}
   function offerCheck(c,g,specification){
     const b=document.createElement('button');b.className='btn pri';b.type='button';b.textContent='Check this idea again';
     b.onclick=()=>{if(c.check){toast('A check is still running.');return}b.remove();startCheck(c,specification)};g.querySelector('.acts').after(b)}
@@ -322,7 +323,7 @@ dialog input:focus{border-color:var(--sun)}
       const bub=g.querySelector('.bub');bub.innerHTML=md(text);bub._raw=text;
       g.querySelector('.cp').onclick=ev=>{const b=ev.currentTarget;copyText(bub._raw||bub.textContent).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1300)})}}
     msgs.appendChild(g);msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});return g}
-  function show(chat,intro){msgs.innerHTML='';if(!chat||!chat.msgs.length)add('bot',intro||WELCOME);else chat.msgs.forEach(m=>add(m.role,m.text))}
+  function show(chat,intro){msgs.innerHTML='';if(!chat||!chat.msgs.length)add('bot',intro||WELCOME);else{let g;chat.msgs.forEach(m=>g=add(m.role,m.text));if(chat.retry&&chat.spec)offerCheck(chat,g,chat.spec)}}
 
   const userDetails=c=>c?c.msgs.filter(m=>m.role==='user'&&!CONTROL_MESSAGES.has(m.text.trim().toLowerCase().replace(/[.!?]+$/,''))).map(m=>m.text):[];
   function renderSpec(c){
@@ -361,7 +362,7 @@ dialog input:focus{border-color:var(--sun)}
     const t=inp.value.trim();if(!t)return;
     let c=curChat();
     if(!c){c={id:Date.now(),title:t.length>32?t.slice(0,32)+'…':t,msgs:[]};chats.unshift(c);cur=c.id}
-    c.msgs.push({role:'user',text:t});save();renderHist();renderSpec(c);setTitle(c);
+    c.retry=false;c.msgs.push({role:'user',text:t});save();renderHist();renderSpec(c);setTitle(c);
     add('user',t);inp.value='';inp.style.height='auto';
     const ty=document.createElement('div');ty.className='g bot';ty.innerHTML='<div class="bub dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></div>';
     msgs.appendChild(ty);msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});

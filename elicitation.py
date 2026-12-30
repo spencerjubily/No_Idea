@@ -18,7 +18,7 @@ import sqlite3
 import threading
 import traceback
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
